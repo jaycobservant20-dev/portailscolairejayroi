@@ -1,0 +1,3032 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonPortail Scolaire — https://portailscolairejayroi.vercel.app</title>
+  <style>
+    /* ==================== DESIGN TOKENS & RESET ==================== */
+    :root {
+      --bg-page: #f3f5fa;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* ==================== 80ms TOP PROGRESS BAR ==================== */
+    #top-loading-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #0ea5e9, #10b981);
+      z-index: 99999;
+      transition: width 0.08s linear, opacity 0.1s ease;
+    }
+
+    /* ==================== TOAST NOTIFICATIONS ==================== */
+    #toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 370px;
+      width: calc(100% - 36px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.18s ease-out;
+    }
+    .toast-success { background: #0f172a; border-left: 4px solid #10b981; }
+    .toast-error { background: #be123c; border-left: 4px solid #fda4af; }
+    .toast-info { background: #4338ca; border-left: 4px solid #93c5fd; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== BUTTONS & FORMS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.22); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-amber:hover { background: #fbbf24; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text-main); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+    .btn-danger-soft { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
+    .btn-danger-soft:hover { background: #ffe4e6; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    /* ==================== MODAL OVERLAY ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      max-width: 450px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: slideUp 0.18s ease-out;
+    }
+
+    /* ==================== AUTH VIEW ==================== */
+    #auth-view {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at top left, #1e1b4b, #0f172a 65%);
+      padding: 20px 16px 14px;
+    }
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 980px;
+      background: #fff;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 860px) {
+      .auth-card { grid-template-columns: 5fr 7fr; }
+    }
+    .auth-brand {
+      background: linear-gradient(155deg, #4338ca 0%, #312e81 55%, #1e1b4b 100%);
+      color: #fff;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 14px;
+      border-radius: 16px;
+      width: fit-content;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #6366f1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .url-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(165, 180, 252, 0.25);
+      color: #e0e7ff;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      word-break: break-all;
+      margin-top: 14px;
+    }
+    .auth-brand h1 {
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-top: 18px;
+      letter-spacing: -0.02em;
+    }
+    .auth-brand p {
+      font-size: 13px;
+      color: #c7d2fe;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+    .auth-brand-footer {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #c7d2fe;
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+    .status-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .auth-form-pane {
+      padding: 32px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .auth-form-pane { padding: 38px 40px; }
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 520px) {
+      .role-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .role-btn {
+      padding: 10px 8px;
+      border-radius: 13px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .role-btn:hover { border-color: #cbd5e1; color: var(--text-main); }
+    .role-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .sub-tab-btn {
+      padding: 8px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: #fff;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .grid-2 {
+      display: grid;
+    /* Bottom Footer on Login Page with "CONNECTION ADMIN" */
+    .auth-bottom-footer {
+      margin-top: 18px;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .admin-site-footer-link {
+      display: inline-block;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 5px 12px;
+      margin: 4px auto 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+    }
+    .admin-site-footer-link:hover {
+      color: #1e293b;
+      background: #ffffff;
+      border-color: #94a3b8;
+    }
+    #app-view {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 1024px) {
+      #app-view { flex-direction: row; }
+    }
+    .mobile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    @media (min-width: 1024px) {
+      .mobile-header { display: none; }
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 276px;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 40;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+    }
+    .sidebar.open { transform: translateX(0); }
+    @media (min-width: 1024px) {
+      .sidebar {
+        position: sticky;
+        height: 100vh;
+        transform: none;
+        flex-shrink: 0;
+      }
+    }
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
+    .sidebar-top { padding: 18px; overflow-y: auto; }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .sidebar-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .user-box {
+      margin: 14px 0;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .user-box-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-indigo { background: var(--primary-soft); color: var(--primary); }
+    .badge-amber { background: var(--amber-soft); color: #b45309; }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-slate { background: #f1f5f9; color: #475569; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .nav-item:hover { background: #f1f5f9; color: var(--text-main); }
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.22);
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .desktop-topbar {
+      display: none;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    @media (min-width: 1024px) {
+      .desktop-topbar { display: flex; }
+    }
+    .portal-container {
+      flex: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    @media (min-width: 768px) {
+      .portal-container { padding: 26px 28px 40px; }
+    }
+
+    /* ==================== CARDS, STATS & TABLES ==================== */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .banner-hero {
+      background: linear-gradient(120deg, #1e1b4b, #312e81 60%, #1d4ed8);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-md);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .stat-value { font-size: 22px; font-weight: 800; color: var(--text-main); line-height: 1.2; margin-top: 2px; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 960px) {
+      .split-grid { grid-template-columns: 5fr 7fr; align-items: start; }
+    }
+
+    .list-item {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+    th {
+      padding: 11px 14px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tr:hover td { background: #fafbfd; }
+
+    .portal-footer {
+      padding: 14px 28px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 80ms Ultra-Fast Top Progress Bar -->
+  <div id="top-loading-bar"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- ==================== MODAL: FIRST-TIME ESTABLISHMENT SETUP (DIRECTORS ONLY) ==================== -->
+  <div id="establishment-setup-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div style="width:46px;height:46px;border-radius:14px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+      </div>
+      <span class="badge badge-indigo" style="margin-bottom:8px;">Première connexion Directeur</span>
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:6px;">Bienvenue, <span id="setup-director-name" style="color:var(--primary);">Directeur</span> !</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">
+        Entrez le nom de votre établissement ou de votre groupe. Tous vos professeurs, élèves, parents, classes, notes et messages seront créés uniquement dans cet établissement.
+      </p>
+      <form id="establishment-setup-form">
+        <div class="form-group">
+          <label class="form-label">Nom de votre établissement ou groupe *</label>
+          <input type="text" id="setup-establishment-input" class="form-input" required minlength="2" placeholder="Ex : École des Sommets, Groupe Dek Beauce..." />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Enregistrer et ouvrir mon établissement</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: LOGIN & DEDICATED ADMIN SITE LOGIN ==================== -->
+  <div id="auth-view">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <!-- Left Brand Panel -->
+        <div class="auth-brand">
+          <div>
+            <div class="brand-pill">
+              <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <div>
+                <div style="font-weight:800;font-size:15px;line-height:1.1;">MonPortail</div>
+                <div style="font-size:11px;color:#c7d2fe;">Gestion Scolaire Multi-Établissements</div>
+              </div>
+            </div>
+
+            <div>
+              <a href="https://portailscolairejayroi.vercel.app" target="_blank" rel="noopener" class="url-badge mono">
+                <span>🌐</span>
+                <span>https://portailscolairejayroi.vercel.app</span>
+              </a>
+            </div>
+
+            <h1>Votre portail scolaire complet, simple et sécurisé.</h1>
+            <p>
+              Inspiré de Mozaïk-Portail : chaque directeur gère son propre établissement ou groupe, ses enseignants, ses élèves, les présences, les devoirs et les bulletins, tandis que les parents suivent leurs enfants en temps réel.
+            </p>
+
+            <!-- Encadré Bio / Contact pour obtenir un compte Directeur -->
+            <div style="margin-top:16px;padding:13px 15px;border-radius:14px;background:rgba(255,255,255,0.12);border:1px solid rgba(251,191,36,0.45);font-size:12.5px;line-height:1.55;color:#fef3c7;">
+              <strong style="color:#fde68a;">📌 Obtenir un accès Directeur :</strong><br />
+              Vous voulez un compte Directeur contactez
+              <a href="mailto:jaycobservant20@outlook.com" style="color:#ffffff;font-weight:800;text-decoration:underline;text-underline-offset:2px;">jaycobservant20@outlook.com</a>
+              disponible seulement Samedi et Dimanche 12h-15h (horaire canadien)
+            </div>
+          </div>
+
+          <div class="auth-brand-footer">
+            <span class="mono">portailscolairejayroi.vercel.app</span>
+            <span id="db-status-badge" class="status-dot">En ligne</span>
+          </div>
+        </div>
+
+        <!-- Right Form Panel -->
+        <div class="auth-form-pane">
+          <div style="margin-bottom:18px;">
+            <div id="admin-site-mode-badge" class="hidden" style="margin-bottom:8px;">
+              <span class="badge badge-amber">🛡️ Administration Globale du Site</span>
+            </div>
+            <h2 id="auth-heading" style="font-size:22px;font-weight:800;">Connexion au portail</h2>
+            <p id="auth-subheading" style="font-size:13px;color:var(--text-muted);margin-top:3px;">Sélectionnez votre profil puis entrez vos identifiants.</p>
+          </div>
+
+          <!-- Role Selector (4 Standard Roles: Directeur, Professeur, Élève, Parent) -->
+          <div id="role-selector-wrapper">
+            <label class="form-label" style="text-transform:uppercase;color:var(--text-muted);font-size:11px;">Je me connecte en tant que :</label>
+            <div class="role-grid">
+              <button type="button" class="role-btn active" data-role-btn="directeur" onclick="selectLoginRole('directeur')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Directeur</span>
+              </button>
+              <button type="button" class="role-btn" data-role-btn="professeur" onclick="selectLoginRole('professeur')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span>Professeur</span>
+              </button>
+              <button type="button" class="role-btn" data-role-btn="eleve" onclick="selectLoginRole('eleve')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                <span>Élève</span>
+              </button>
+              <button type="button" class="role-btn" data-role-btn="parent" onclick="selectLoginRole('parent')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Parent</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Parent Tabs (Connexion / Inscription) -->
+          <div id="parent-mode-tabs" class="sub-tabs hidden">
+            <button type="button" id="tab-parent-login" class="sub-tab-btn active" onclick="setParentAuthMode('login')">Se connecter</button>
+            <button type="button" id="tab-parent-register" class="sub-tab-btn" onclick="setParentAuthMode('register')">S'inscrire (Nouveau Parent)</button>
+          </div>
+
+          <!-- Standard Login Form (Directeur, Professeur, Élève, Parent) -->
+          <form id="login-form">
+            <div class="form-group">
+              <label id="login-identifier-label" class="form-label">Nom d'utilisateur ou Email</label>
+              <input type="text" id="login-username" class="form-input" required autocomplete="username" placeholder="Entrez votre identifiant" />
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <label class="form-label" style="margin-bottom:0;">Mot de passe</label>
+                <button type="button" onclick="openForgotPasswordView()" style="background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;">
+                  Mot de passe oublié ?
+                </button>
+              </div>
+              <input type="password" id="login-password" class="form-input" required autocomplete="current-password" placeholder="••••••••" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+              <span id="login-submit-text">Se connecter en tant que Directeur</span>
+            </button>
+          </form>
+
+          <!-- Dedicated ADMIN SITE Login Form (Toggled ONLY via bottom footer link) -->
+          <form id="admin-site-form" class="hidden">
+            <div class="form-group">
+              <label class="form-label">Identifiant ADMIN SITE</label>
+              <input type="text" id="admin-site-username" class="form-input" required autocomplete="username" placeholder="Identifiant administrateur du site" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Mot de passe ADMIN SITE</label>
+              <input type="password" id="admin-site-password" class="form-input" required autocomplete="current-password" placeholder="••••••••••••" />
+            </div>
+
+            <div style="display:flex;gap:10px;">
+              <button type="button" class="btn btn-outline" onclick="exitAdminSiteLoginMode()">Retour</button>
+              <button type="submit" class="btn btn-dark" style="flex:1;">Se connecter en tant qu'ADMIN SITE</button>
+            </div>
+          </form>
+
+          <!-- Parent Registration Form -->
+          <form id="parent-register-form" class="hidden">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Prénom *</label>
+                <input type="text" id="reg-parent-firstname" class="form-input" required placeholder="Ex : Marie" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nom *</label>
+                <input type="text" id="reg-parent-lastname" class="form-input" required placeholder="Ex : Tremblay" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Adresse courriel (Email) *</label>
+              <input type="email" id="reg-parent-email" class="form-input" required placeholder="marie.tremblay@exemple.com" />
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Mot de passe *</label>
+                <input type="password" id="reg-parent-password" class="form-input" required minlength="4" placeholder="••••••••" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Code Parent (optionnel)</label>
+                <input type="text" id="reg-parent-code" class="form-input mono" style="text-transform:uppercase;" placeholder="Ex : PAR-4821" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-emerald btn-full">Créer mon compte Parent</button>
+          </form>
+
+          <!-- Forgot Password Flow -->
+          <div id="forgot-password-container" class="hidden">
+            <form id="forgot-step1-form">
+              <div class="form-group">
+                <label class="form-label">Adresse courriel inscrite</label>
+                <input type="email" id="forgot-email-input" class="form-input" required placeholder="Entrez votre adresse email" />
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button type="button" class="btn btn-outline" onclick="backToLoginFromReset()">Annuler</button>
+                <button type="submit" class="btn btn-primary" style="flex:1;">Envoyer l'email de réinitialisation</button>
+              </div>
+            </form>
+
+            <div id="forgot-email-sent-box" class="hidden" style="padding:16px;border-radius:16px;background:var(--emerald-soft);border:1px solid #a7f3d0;">
+              <div style="font-weight:800;font-size:14px;color:#065f46;">Email de réinitialisation envoyé !</div>
+              <div class="mono" style="font-size:11px;color:#047857;margin-top:2px;">De : noreply@portailscolairejayroi.vercel.app</div>
+              <p style="font-size:12.5px;color:#065f46;margin-top:8px;">
+                Un lien de réinitialisation a été envoyé à <strong id="sent-email-display"></strong>. Cliquez ci-dessous pour définir votre nouveau mot de passe :
+              </p>
+              <button type="button" class="btn btn-emerald btn-full" style="margin-top:12px;" onclick="openResetPasswordStep2()">
+                Réinitialiser mon mot de passe
+              </button>
+            </div>
+
+            <form id="forgot-step2-form" class="hidden">
+              <div style="padding:10px 12px;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:700;margin-bottom:14px;">
+                Compte : <span id="reset-target-label"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nouveau mot de passe</label>
+                <input type="password" id="reset-new-password" class="form-input" required minlength="4" placeholder="Nouveau mot de passe" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirmer le nouveau mot de passe</label>
+                <input type="password" id="reset-confirm-password" class="form-input" required minlength="4" placeholder="Confirmer le mot de passe" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Modifier</button>
+            </form>
+
+            <div id="reset-success-box" class="hidden" style="padding:20px;border-radius:16px;background:var(--emerald-soft);border:1px solid #a7f3d0;text-align:center;">
+              <div style="font-size:17px;font-weight:800;color:#065f46;">Mot de passe réinitialisé !</div>
+              <p style="font-size:12.5px;color:#047857;margin-top:6px;margin-bottom:14px;">
+                Votre nouveau mot de passe est enregistré. Vous pouvez maintenant vous connecter.
+              </p>
+              <button type="button" class="btn btn-primary btn-full" onclick="backToLoginFromReset()">Retourner sur le site de connexion</button>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;padding:12px 14px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;font-size:11.5px;color:#92400e;text-align:center;line-height:1.5;">
+            Vous voulez un compte Directeur contactez
+            <a href="mailto:jaycobservant20@outlook.com" style="color:#b45309;font-weight:800;text-decoration:underline;">jaycobservant20@outlook.com</a>
+            disponible seulement Samedi et Dimanche 12h-15h (horaire canadien)
+          </div>
+
+          <div style="margin-top:14px;text-align:center;">
+            <button type="button" class="admin-site-footer-link" onclick="enterAdminSiteLoginMode()">CONNECTION ADMIN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Text Footer with clear link: "CONNECTION ADMIN" -->
+    <footer class="auth-bottom-footer">
+      <a href="https://portailscolairejayroi.vercel.app" target="_blank" rel="noopener" class="mono" style="color:#a5b4fc;text-decoration:none;">
+        https://portailscolairejayroi.vercel.app
+      </a>
+      <span>•</span>
+      <span>
+        Vous voulez un compte Directeur contactez
+        <a href="mailto:jaycobservant20@outlook.com" style="color:#e2e8f0;font-weight:700;text-decoration:underline;">jaycobservant20@outlook.com</a>
+        disponible seulement Samedi et Dimanche 12h-15h (horaire canadien)
+      </span>
+      <div style="width:100%;text-align:center;margin-top:4px;">
+        <button type="button" class="admin-site-footer-link" onclick="enterAdminSiteLoginMode()">CONNECTION ADMIN</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== VIEW 2: AUTHENTICATED PORTAL SHELL ==================== -->
+  <div id="app-view" class="hidden">
+    <header class="mobile-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleMobileSidebar()" aria-label="Menu">☰</button>
+        <div style="min-width:0;">
+          <div id="mobile-school-name" style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">MonPortail</div>
+          <div id="mobile-role-label" style="font-size:11px;color:var(--text-muted);">Portail</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-danger-soft btn-sm" onclick="logout()">Quitter</button>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" onclick="toggleMobileSidebar()"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="sidebar-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </div>
+          <div style="min-width:0;">
+            <div id="sidebar-school-name" style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">MonPortail</div>
+            <div class="mono" style="font-size:10px;color:var(--primary);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">portailscolairejayroi.vercel.app</div>
+          </div>
+        </div>
+
+        <div class="user-box">
+          <div class="user-box-row">
+            <div id="user-avatar" class="avatar">JA</div>
+            <div style="min-width:0;flex:1;">
+              <div id="user-fullname" style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Utilisateur</div>
+              <span id="user-role-badge" class="badge badge-indigo" style="margin-top:3px;">Rôle</span>
+            </div>
+          </div>
+          <div id="user-establishment-chip" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11.5px;font-weight:600;color:#475569;">
+            🏫 <span id="user-establishment-name">Établissement</span>
+          </div>
+        </div>
+
+        <nav id="sidebar-nav" class="nav-list"></nav>
+      </div>
+
+      <div style="padding:16px;border-top:1px solid #f1f5f9;">
+        <button type="button" class="btn btn-danger-soft btn-full" onclick="logout()">Déconnexion</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="desktop-topbar">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 id="page-title" style="font-size:19px;font-weight:800;">Tableau de bord</h2>
+            <a href="https://portailscolairejayroi.vercel.app" target="_blank" rel="noopener" class="badge badge-indigo mono" style="text-decoration:none;">
+              https://portailscolairejayroi.vercel.app
+            </a>
+          </div>
+          <p id="page-subtitle" style="font-size:12px;color:var(--text-muted);margin-top:2px;">Bienvenue dans votre espace scolaire</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="current-date-display" class="badge badge-slate"></span>
+          <span id="sync-indicator" class="badge badge-emerald">● Synchronisé</span>
+        </div>
+      </div>
+
+      <div id="portal-content" class="portal-container"></div>
+
+      <footer class="portal-footer">
+        <a href="https://portailscolairejayroi.vercel.app" target="_blank" rel="noopener" class="mono" style="color:var(--primary);font-weight:700;text-decoration:none;">
+          🌐 https://portailscolairejayroi.vercel.app
+        </a>
+        <span>MonPortail Scolaire — Plateforme Multi-Établissements</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT & NON-BLOCKING FIREBASE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 1. 80ms Top Progress Bar
+    (function runTopProgressBar() {
+      const bar = document.getElementById('top-loading-bar');
+      if (!bar) return;
+      requestAnimationFrame(() => { bar.style.width = '75%'; });
+      setTimeout(() => {
+        bar.style.width = '100%';
+        setTimeout(() => {
+          bar.style.opacity = '0';
+          setTimeout(() => bar.remove(), 120);
+        }, 80);
+      }, 60);
+    })();
+
+    const OFFICIAL_SITE_URL = 'https://portailscolairejayroi.vercel.app';
+    const STORAGE_CACHE_KEY = 'monportail_jayroi_final_v5';
+    const ADMIN_SITE_USER = 'jay';
+    const ADMIN_SITE_PASS = 'Jaycobservant31456';
+
+    const state = {
+      currentUser: null,
+      selectedLoginRole: 'directeur',
+      parentAuthMode: 'login',
+      isAdminSiteLoginMode: false,
+      resetTargetUser: null,
+      activeTab: 'dashboard',
+      selectedParentChildId: null,
+      adminSelectedEstFilter: 'all',
+      adminSelectedRoleFilter: 'all',
+      establishments: [],
+      users: [],
+      groups: [],
+      assignments: [],
+      grades: [],
+      attendance: [],
+      announcements: [],
+      auditLogs: []
+    };
+
+    // ==================== UTILITIES ====================
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function generateParentCode() {
+      return `PAR-${Math.floor(1000 + Math.random() * 9000)}`;
+    }
+
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function formatDateFr(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso.includes('T') ? iso : iso + 'T12:00:00');
+        return d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch {
+        return iso;
+      }
+    }
+
+    function formatDateTimeFr(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('fr-CA', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    function getEstablishmentById(estId) {
+      return estId ? (state.establishments.find(e => e.id === estId) || null) : null;
+    }
+
+    function getEstablishmentName(estId) {
+      if (!estId) return 'Non configuré';
+      const est = getEstablishmentById(estId);
+      return est ? est.name : 'Établissement';
+    }
+
+    function getRoleLabel(role) {
+      return {
+        admin_site: 'ADMIN SITE',
+        directeur: 'Directeur',
+        professeur: 'Professeur',
+        eleve: 'Élève',
+        parent: 'Parent'
+      }[role] || role;
+    }
+
+    window.showToast = function (message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      const icon = type === 'error' ? '⚠️' : type === 'info' ? 'ℹ️' : '✅';
+      el.innerHTML = `<span>${icon}</span><span>${esc(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    };
+
+    window.copyTextToClipboard = function (text, label = 'Copié') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} : ${text}`, 'success');
+      } catch {
+        showToast('Copie impossible', 'error');
+      }
+      document.body.removeChild(ta);
+    };
+
+    // ==================== LOCAL CACHE + NON-BLOCKING FIREBASE ====================
+    let db = null;
+    let auth = null;
+    let firebaseReady = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'portailscolairejayroi';
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify({
+          establishments: state.establishments,
+          users: state.users,
+          groups: state.groups,
+          assignments: state.assignments,
+          grades: state.grades,
+          attendance: state.attendance,
+          announcements: state.announcements,
+          auditLogs: state.auditLogs.slice(0, 300)
+        }));
+      } catch (e) {
+        console.warn('Local cache save warning:', e);
+      }
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CACHE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (Array.isArray(p.establishments)) state.establishments = p.establishments;
+        if (Array.isArray(p.users)) state.users = p.users;
+        if (Array.isArray(p.groups)) state.groups = p.groups;
+        if (Array.isArray(p.assignments)) state.assignments = p.assignments;
+        if (Array.isArray(p.grades)) state.grades = p.grades;
+        if (Array.isArray(p.attendance)) state.attendance = p.attendance;
+        if (Array.isArray(p.announcements)) state.announcements = p.announcements;
+        if (Array.isArray(p.auditLogs)) state.auditLogs = p.auditLogs;
+      } catch (e) {
+        console.warn('Local cache load warning:', e);
+      }
+    }
+
+    async function persistDoc(colName, id, data) {
+      saveLocalCache();
+      if (!firebaseReady || !db) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, id), data);
+      } catch (err) {
+        console.warn(`Firestore setDoc (${colName}):`, err.message);
+      }
+    }
+
+    async function removeDoc(colName, id) {
+      saveLocalCache();
+      if (!firebaseReady || !db) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, id));
+      } catch (err) {
+        console.warn(`Firestore deleteDoc (${colName}):`, err.message);
+      }
+    }
+
+    async function recordAuditLog(action, details, overrideEstId = null) {
+      const actor = state.currentUser;
+      const estId = overrideEstId !== null ? overrideEstId : (actor?.establishmentId || '');
+      const estName = estId ? getEstablishmentName(estId) : 'Global / Plateforme';
+      const entry = {
+        id: uid('log'),
+        timestamp: new Date().toISOString(),
+        actorName: actor ? actor.fullName : 'Visiteur / Système',
+        actorRole: actor ? actor.role : 'system',
+        establishmentId: estId,
+        establishmentName: estName,
+        action,
+        details
+      };
+      state.auditLogs.unshift(entry);
+      if (state.auditLogs.length > 350) state.auditLogs.length = 350;
+      await persistDoc('audit_logs', entry.id, entry);
+    }
+
+    async function ensurePrimaryDirectorJay() {
+      let jay = state.users.find(u => u.id === 'user_jay_primary' || (u.username || '').trim().toLowerCase() === ADMIN_SITE_USER);
+      if (!jay) {
+        jay = {
+          id: 'user_jay_primary',
+          username: 'Jay',
+          password: ADMIN_SITE_PASS,
+          fullName: 'Jay',
+          email: 'jaycobservant20@outlook.com',
+          role: 'directeur',
+          isPrimaryJay: true,
+          establishmentId: ''
+        };
+        state.users.push(jay);
+        await persistDoc('users', jay.id, jay);
+      } else {
+        let changed = false;
+        if (jay.role !== 'directeur') { jay.role = 'directeur'; changed = true; }
+        if (!jay.isPrimaryJay) { jay.isPrimaryJay = true; changed = true; }
+        if (!jay.password) { jay.password = ADMIN_SITE_PASS; changed = true; }
+        if (changed) await persistDoc('users', jay.id, jay);
+      }
+    }
+
+    async function initFirebaseBackground() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          updateSyncBadges(false);
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (!auth.currentUser) return;
+        firebaseReady = true;
+        updateSyncBadges(true);
+
+        const cols = [
+          { name: 'establishments', key: 'establishments' },
+          { name: 'users', key: 'users' },
+          { name: 'groups', key: 'groups' },
+          { name: 'assignments', key: 'assignments' },
+          { name: 'grades', key: 'grades' },
+          { name: 'attendance', key: 'attendance' },
+          { name: 'announcements', key: 'announcements' },
+          { name: 'audit_logs', key: 'auditLogs' }
+        ];
+
+        cols.forEach(({ name, key }) => {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', name);
+          onSnapshot(colRef, async (snap) => {
+            const remoteItems = [];
+            snap.forEach(d => remoteItems.push({ id: d.id, ...d.data() }));
+
+            if (remoteItems.length > 0) {
+              const map = new Map();
+              state[key].forEach(item => map.set(item.id, item));
+              remoteItems.forEach(item => map.set(item.id, item));
+              state[key] = Array.from(map.values());
+            }
+
+            if (key === 'auditLogs') {
+              state.auditLogs.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+            }
+            if (key === 'users') {
+              await ensurePrimaryDirectorJay();
+              if (state.currentUser && state.currentUser.role !== 'admin_site') {
+                const updatedMe = state.users.find(u => u.id === state.currentUser.id);
+                if (updatedMe) state.currentUser = updatedMe;
+              }
+            }
+            saveLocalCache();
+            if (state.currentUser) {
+              updateSidebarHeader();
+              renderCurrentView();
+            }
+          }, (err) => {
+            console.warn(`Firestore listener (${name}):`, err.message);
+          });
+        });
+      } catch (err) {
+        console.warn('Firebase background fallback to local mode:', err);
+        updateSyncBadges(false);
+      }
+    }
+
+    function updateSyncBadges(online) {
+      const dbBadge = document.getElementById('db-status-badge');
+      const syncInd = document.getElementById('sync-indicator');
+      if (dbBadge) dbBadge.textContent = online ? 'Firebase Actif' : 'Mode Local Actif';
+      if (syncInd) syncInd.textContent = online ? '● Synchronisé' : '● Sauvegarde locale';
+    }
+
+    // ==================== LOGIN VIEW & ROLE SELECTION ====================
+    window.selectLoginRole = function (role) {
+      state.selectedLoginRole = role;
+      state.parentAuthMode = 'login';
+      state.isAdminSiteLoginMode = false;
+
+      document.getElementById('admin-site-mode-badge').classList.add('hidden');
+      document.getElementById('role-selector-wrapper').classList.remove('hidden');
+      document.getElementById('admin-site-form').classList.add('hidden');
+
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-role-btn') === role);
+      });
+
+      const parentTabs = document.getElementById('parent-mode-tabs');
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('parent-register-form');
+      const forgotBox = document.getElementById('forgot-password-container');
+      const idLabel = document.getElementById('login-identifier-label');
+      const idInput = document.getElementById('login-username');
+      const submitText = document.getElementById('login-submit-text');
+
+      forgotBox.classList.add('hidden');
+      regForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+
+      if (role === 'parent') {
+        parentTabs.classList.remove('hidden');
+        setParentAuthMode('login');
+        idLabel.textContent = 'Adresse courriel (Email)';
+        idInput.placeholder = 'parent@exemple.com';
+        submitText.textContent = 'Se connecter en tant que Parent';
+      } else {
+        parentTabs.classList.add('hidden');
+        idLabel.textContent = "Nom d'utilisateur ou Email";
+        idInput.placeholder = 'Entrez votre identifiant';
+        submitText.textContent = `Se connecter en tant que ${getRoleLabel(role)}`;
+      }
+    };
+
+    window.setParentAuthMode = function (mode) {
+      state.parentAuthMode = mode;
+      const tabLogin = document.getElementById('tab-parent-login');
+      const tabReg = document.getElementById('tab-parent-register');
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('parent-register-form');
+      const heading = document.getElementById('auth-heading');
+      const subheading = document.getElementById('auth-subheading');
+
+      if (mode === 'login') {
+        tabLogin.classList.add('active');
+        tabReg.classList.remove('active');
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        heading.textContent = 'Connexion au portail';
+        subheading.textContent = 'Connectez-vous à votre espace Parent.';
+      } else {
+        tabReg.classList.add('active');
+        tabLogin.classList.remove('active');
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        heading.textContent = 'Inscription Parent';
+        subheading.textContent = 'Créez votre compte et liez vos enfants avec leur Code Parent.';
+      }
+    };
+
+    // ==================== DEDICATED "Connecte-toi en tant ADMIN SITE" FLOW ====================
+    window.enterAdminSiteLoginMode = function () {
+      state.isAdminSiteLoginMode = true;
+      document.getElementById('admin-site-mode-badge').classList.remove('hidden');
+      document.getElementById('role-selector-wrapper').classList.add('hidden');
+      document.getElementById('parent-mode-tabs').classList.add('hidden');
+      document.getElementById('login-form').classList.add('hidden');
+      document.getElementById('parent-register-form').classList.add('hidden');
+      document.getElementById('forgot-password-container').classList.add('hidden');
+
+      const adminForm = document.getElementById('admin-site-form');
+      adminForm.classList.remove('hidden');
+
+      document.getElementById('auth-heading').textContent = 'Connexion ADMIN SITE';
+      document.getElementById('auth-subheading').textContent = 'Supervision globale du site et création des comptes Directeur.';
+      document.getElementById('admin-site-username').focus();
+    };
+
+    window.exitAdminSiteLoginMode = function () {
+      state.isAdminSiteLoginMode = false;
+      document.getElementById('auth-heading').textContent = 'Connexion au portail';
+      document.getElementById('auth-subheading').textContent = 'Sélectionnez votre profil puis entrez vos identifiants.';
+      selectLoginRole(state.selectedLoginRole);
+    };
+
+    // Dedicated ADMIN SITE Form Submission (Strict separation from Directeur role)
+    document.getElementById('admin-site-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('admin-site-username').value.trim().toLowerCase();
+      const password = document.getElementById('admin-site-password').value;
+
+      await ensurePrimaryDirectorJay();
+      const jayAccount = state.users.find(u => u.id === 'user_jay_primary' || (u.username || '').trim().toLowerCase() === ADMIN_SITE_USER);
+      const validPass = jayAccount ? jayAccount.password : ADMIN_SITE_PASS;
+
+      if (username !== ADMIN_SITE_USER || password !== validPass) {
+        showToast('Identifiant ou mot de passe ADMIN SITE incorrect.', 'error');
+        return;
+      }
+
+      document.getElementById('admin-site-form').reset();
+      state.currentUser = {
+        id: 'super_admin_site',
+        username: 'Jay',
+        fullName: 'Jay — ADMIN SITE',
+        email: jayAccount?.email || 'jaycobservant20@outlook.com',
+        role: 'admin_site',
+        establishmentId: ''
+      };
+      state.activeTab = 'admin_overview';
+      await recordAuditLog('Connexion ADMIN SITE', 'Connexion au panneau Super-Admin global.');
+      enterPortal();
+    });
+
+    // Standard Login Form Submission (Directeur, Professeur, Élève, Parent)
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawId = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const role = state.selectedLoginRole;
+
+      await ensurePrimaryDirectorJay();
+
+      const user = state.users.find(u =>
+        u.role === role &&
+        ((u.username || '').trim().toLowerCase() === rawId || (u.email || '').trim().toLowerCase() === rawId)
+      );
+
+      if (!user) {
+        const otherRoleUser = state.users.find(u =>
+          (u.username || '').trim().toLowerCase() === rawId || (u.email || '').trim().toLowerCase() === rawId
+        );
+        if (otherRoleUser) {
+          showToast(`Ce compte est enregistré comme ${getRoleLabel(otherRoleUser.role)}, pas ${getRoleLabel(role)}.`, 'error');
+        } else {
+          showToast(`Aucun compte ${getRoleLabel(role)} trouvé avec cet identifiant.`, 'error');
+        }
+        return;
+      }
+
+      if (user.password !== password) {
+        showToast('Mot de passe incorrect.', 'error');
+        return;
+      }
+
+      state.currentUser = user;
+      state.activeTab = 'dashboard';
+      await recordAuditLog('Connexion', `${user.fullName} (${getRoleLabel(user.role)}) s'est connecté.`);
+      enterPortal();
+    });
+
+    // Parent Self-Registration
+    document.getElementById('parent-register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const firstName = document.getElementById('reg-parent-firstname').value.trim();
+      const lastName = document.getElementById('reg-parent-lastname').value.trim();
+      const email = document.getElementById('reg-parent-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-parent-password').value;
+      const codeInput = document.getElementById('reg-parent-code').value.trim().toUpperCase();
+
+      if (state.users.some(u => (u.email || '').toLowerCase() === email || (u.username || '').toLowerCase() === email)) {
+        showToast('Cette adresse courriel est déjà inscrite.', 'error');
+        return;
+      }
+
+      const linkedStudentIds = [];
+      if (codeInput) {
+        const matchedStudent = state.users.find(u => u.role === 'eleve' && (u.parentCode || '').toUpperCase() === codeInput);
+        if (!matchedStudent) {
+          showToast(`Code Parent "${codeInput}" introuvable. Vérifiez auprès de la direction.`, 'error');
+          return;
+        }
+        linkedStudentIds.push(matchedStudent.id);
+      }
+
+      const newParent = {
+        id: uid('parent'),
+        username: email,
+        email,
+        password,
+        fullName: `${firstName} ${lastName}`,
+        role: 'parent',
+        linkedStudentIds
+      };
+
+      state.users.push(newParent);
+      await persistDoc('users', newParent.id, newParent);
+      state.currentUser = newParent;
+      state.activeTab = 'dashboard';
+      await recordAuditLog('Inscription Parent', `Nouveau parent inscrit : ${newParent.fullName} (${email})`);
+      showToast('Compte Parent créé avec succès !', 'success');
+      enterPortal();
+    });
+
+    // ==================== FIRST-TIME ESTABLISHMENT SETUP (DIRECTORS) ====================
+    function checkDirectorEstablishmentSetup() {
+      const modal = document.getElementById('establishment-setup-modal');
+      if (!state.currentUser || state.currentUser.role !== 'directeur') {
+        modal.classList.add('hidden');
+        return false;
+      }
+      const hasEst = state.currentUser.establishmentId && getEstablishmentById(state.currentUser.establishmentId);
+      if (!hasEst) {
+        document.getElementById('setup-director-name').textContent = state.currentUser.fullName;
+        document.getElementById('setup-establishment-input').value = '';
+        modal.classList.remove('hidden');
+        return true;
+      }
+      modal.classList.add('hidden');
+      return false;
+    }
+
+    document.getElementById('establishment-setup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.currentUser || state.currentUser.role !== 'directeur') return;
+      const name = document.getElementById('setup-establishment-input').value.trim();
+      if (!name) return;
+
+      const newEst = {
+        id: uid('est'),
+        name,
+        directorId: state.currentUser.id,
+        directorName: state.currentUser.fullName,
+        createdAt: new Date().toISOString()
+      };
+
+      state.establishments.push(newEst);
+      state.currentUser.establishmentId = newEst.id;
+
+      const userInList = state.users.find(u => u.id === state.currentUser.id);
+      if (userInList) {
+        userInList.establishmentId = newEst.id;
+        await persistDoc('users', userInList.id, userInList);
+      }
+      await persistDoc('establishments', newEst.id, newEst);
+      await recordAuditLog('Création Établissement', `Le directeur ${state.currentUser.fullName} a créé l'établissement "${name}".`, newEst.id);
+
+      document.getElementById('establishment-setup-modal').classList.add('hidden');
+      showToast(`Établissement "${name}" enregistré !`, 'success');
+      updateSidebarHeader();
+      renderCurrentView();
+    });
+
+    // ==================== FORGOT PASSWORD FLOW ====================
+    window.openForgotPasswordView = function () {
+      document.getElementById('role-selector-wrapper').classList.add('hidden');
+      document.getElementById('parent-mode-tabs').classList.add('hidden');
+      document.getElementById('login-form').classList.add('hidden');
+      document.getElementById('parent-register-form').classList.add('hidden');
+      document.getElementById('admin-site-form').classList.add('hidden');
+
+      const box = document.getElementById('forgot-password-container');
+      box.classList.remove('hidden');
+      document.getElementById('forgot-step1-form').classList.remove('hidden');
+      document.getElementById('forgot-email-sent-box').classList.add('hidden');
+      document.getElementById('forgot-step2-form').classList.add('hidden');
+      document.getElementById('reset-success-box').classList.add('hidden');
+
+      document.getElementById('auth-heading').textContent = 'Mot de passe oublié';
+      document.getElementById('auth-subheading').textContent = 'Entrez votre adresse courriel pour recevoir un lien de réinitialisation.';
+    };
+
+    window.backToLoginFromReset = function () {
+      state.resetTargetUser = null;
+      document.getElementById('forgot-password-container').classList.add('hidden');
+      document.getElementById('role-selector-wrapper').classList.remove('hidden');
+      document.getElementById('auth-heading').textContent = 'Connexion au portail';
+      document.getElementById('auth-subheading').textContent = 'Sélectionnez votre profil puis entrez vos identifiants.';
+      selectLoginRole(state.selectedLoginRole);
+    };
+
+    document.getElementById('forgot-step1-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email-input').value.trim().toLowerCase();
+      const matched = state.users.find(u => (u.email || '').trim().toLowerCase() === email);
+
+      if (!matched) {
+        showToast('Aucun compte inscrit avec cette adresse courriel.', 'error');
+        return;
+      }
+
+      state.resetTargetUser = matched;
+      document.getElementById('sent-email-display').textContent = email;
+      document.getElementById('forgot-step1-form').classList.add('hidden');
+      document.getElementById('forgot-email-sent-box').classList.remove('hidden');
+    });
+
+    window.openResetPasswordStep2 = function () {
+      if (!state.resetTargetUser) return;
+      document.getElementById('forgot-email-sent-box').classList.add('hidden');
+      document.getElementById('forgot-step2-form').classList.remove('hidden');
+      document.getElementById('reset-target-label').textContent = `${state.resetTargetUser.fullName} (${state.resetTargetUser.email})`;
+      document.getElementById('reset-new-password').value = '';
+      document.getElementById('reset-confirm-password').value = '';
+    };
+
+    document.getElementById('forgot-step2-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.resetTargetUser) return;
+      const p1 = document.getElementById('reset-new-password').value;
+      const p2 = document.getElementById('reset-confirm-password').value;
+
+      if (p1 !== p2) {
+        showToast('Les deux mots de passe ne sont pas identiques.', 'error');
+        return;
+      }
+
+      const target = state.users.find(u => u.id === state.resetTargetUser.id);
+      if (target) {
+        target.password = p1;
+        await persistDoc('users', target.id, target);
+        await recordAuditLog('Mot de passe réinitialisé', `Mot de passe modifié pour ${target.fullName} (${target.email})`, target.establishmentId || '');
+      }
+
+      document.getElementById('forgot-step2-form').classList.add('hidden');
+      document.getElementById('reset-success-box').classList.remove('hidden');
+      showToast('Mot de passe réinitialisé !', 'success');
+    });
+
+    // ==================== PORTAL SHELL & NAVIGATION ====================
+    function enterPortal() {
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('current-date-display').textContent = new Date().toLocaleDateString('fr-CA', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      updateSidebarHeader();
+      renderNavigationMenu();
+      renderCurrentView();
+      checkDirectorEstablishmentSetup();
+    }
+
+    window.logout = async function () {
+      if (state.currentUser) {
+        await recordAuditLog('Déconnexion', `${state.currentUser.fullName} s'est déconnecté.`);
+      }
+      state.currentUser = null;
+      state.selectedParentChildId = null;
+      state.isAdminSiteLoginMode = false;
+      document.getElementById('establishment-setup-modal').classList.add('hidden');
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      document.getElementById('admin-site-password').value = '';
+      document.getElementById('auth-heading').textContent = 'Connexion au portail';
+      document.getElementById('auth-subheading').textContent = 'Sélectionnez votre profil puis entrez vos identifiants.';
+      selectLoginRole(state.selectedLoginRole);
+    };
+
+    window.toggleMobileSidebar = function () {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    };
+
+    function updateSidebarHeader() {
+      const u = state.currentUser;
+      if (!u) return;
+
+      const isAdminSite = u.role === 'admin_site';
+      const estName = isAdminSite ? 'Administration Globale' : getEstablishmentName(u.establishmentId);
+
+      document.getElementById('sidebar-school-name').textContent = estName;
+      document.getElementById('mobile-school-name').textContent = estName;
+      document.getElementById('mobile-role-label').textContent = getRoleLabel(u.role);
+      document.getElementById('user-fullname').textContent = u.fullName;
+      document.getElementById('user-avatar').textContent = (u.fullName || 'U').slice(0, 2).toUpperCase();
+
+      const roleBadge = document.getElementById('user-role-badge');
+      roleBadge.textContent = getRoleLabel(u.role);
+      roleBadge.className = isAdminSite ? 'badge badge-amber' : 'badge badge-indigo';
+
+      const estChip = document.getElementById('user-establishment-chip');
+      if (u.role === 'parent') {
+        estChip.classList.add('hidden');
+      } else {
+        estChip.classList.remove('hidden');
+        document.getElementById('user-establishment-name').textContent = estName;
+      }
+    }
+
+    function getNavItemsForRole(role) {
+      if (role === 'admin_site') {
+        return [
+          { id: 'admin_overview', label: 'Journal de toutes les actions', icon: '🛡️' },
+          { id: 'admin_directors', label: 'Créer & Gérer Directeurs', icon: '🏫' }
+        ];
+      }
+      if (role === 'directeur') {
+        return [
+          { id: 'dashboard', label: 'Tableau de bord', icon: '📊' },
+          { id: 'accounts', label: 'Profs & Élèves', icon: '👥' },
+          { id: 'groups', label: 'Groupes / Classes', icon: '📚' },
+          { id: 'announcements', label: 'Communiqués', icon: '📢' },
+          { id: 'settings', label: 'Mon établissement', icon: '⚙️' }
+        ];
+      }
+      if (role === 'professeur') {
+        return [
+          { id: 'dashboard', label: 'Mes classes', icon: '📚' },
+          { id: 'attendance', label: 'Présences', icon: '✅' },
+          { id: 'grades', label: 'Devoirs & Notes', icon: '📝' },
+          { id: 'announcements', label: 'Annonces', icon: '📢' }
+        ];
+      }
+      if (role === 'eleve') {
+        return [
+          { id: 'dashboard', label: 'Mon dossier & horaire', icon: '🎓' },
+          { id: 'grades', label: 'Mes notes & devoirs', icon: '🏆' },
+          { id: 'announcements', label: 'Messages', icon: '📢' }
+        ];
+      }
+      return [
+        { id: 'dashboard', label: 'Suivi de mes enfants', icon: '👨‍👩‍👧' },
+        { id: 'announcements', label: 'Messages école & profs', icon: '📢' }
+      ];
+    }
+
+    function renderNavigationMenu() {
+      const nav = document.getElementById('sidebar-nav');
+      const items = getNavItemsForRole(state.currentUser.role);
+      if (!items.some(i => i.id === state.activeTab)) {
+        state.activeTab = items[0].id;
+      }
+
+      // Strict separation: Directors NEVER have any Admin Site button or link
+      nav.innerHTML = items.map(item => `
+        <button type="button" class="nav-item ${state.activeTab === item.id ? 'active' : ''}" onclick="switchTab('${item.id}')">
+          <span>${item.icon}</span>
+          <span>${esc(item.label)}</span>
+        </button>
+      `).join('');
+    }
+
+    window.switchTab = function (tabId) {
+      state.activeTab = tabId;
+      renderNavigationMenu();
+      renderCurrentView();
+      const sb = document.getElementById('sidebar');
+      if (sb.classList.contains('open')) toggleMobileSidebar();
+    };
+
+    function renderCurrentView() {
+      const container = document.getElementById('portal-content');
+      const u = state.currentUser;
+      if (!u) return;
+
+      const titleEl = document.getElementById('page-title');
+      const subEl = document.getElementById('page-subtitle');
+
+      if (u.role === 'admin_site') {
+        if (state.activeTab === 'admin_directors') {
+          titleEl.textContent = 'Directeurs & Établissements';
+          subEl.textContent = 'Créez de nouveaux comptes Directeur et supervisez chaque établissement du portail.';
+          container.innerHTML = renderAdminDirectorsView();
+        } else {
+          titleEl.textContent = 'Panneau ADMIN SITE — Journal Global';
+          subEl.textContent = 'Toutes les actions effectuées sur https://portailscolairejayroi.vercel.app en temps réel.';
+          container.innerHTML = renderAdminOverviewView();
+        }
+      } else if (u.role === 'directeur') {
+        if (state.activeTab === 'accounts') {
+          titleEl.textContent = 'Professeurs & Élèves';
+          subEl.textContent = `Gérez les comptes et Codes Parents de ${getEstablishmentName(u.establishmentId)}.`;
+          container.innerHTML = renderDirectorAccountsView();
+        } else if (state.activeTab === 'groups') {
+          titleEl.textContent = 'Groupes & Classes';
+          subEl.textContent = `Organisation des cours de ${getEstablishmentName(u.establishmentId)}.`;
+          container.innerHTML = renderDirectorGroupsView();
+        } else if (state.activeTab === 'announcements') {
+          titleEl.textContent = 'Communiqués de la direction';
+          subEl.textContent = 'Messages visibles par les enseignants, élèves et parents de votre établissement.';
+          container.innerHTML = renderAnnouncementsView();
+        } else if (state.activeTab === 'settings') {
+          titleEl.textContent = 'Paramètres de mon établissement';
+          subEl.textContent = 'Modifiez le nom de votre établissement ou groupe.';
+          container.innerHTML = renderDirectorSettingsView();
+        } else {
+          titleEl.textContent = `Tableau de bord — ${getEstablishmentName(u.establishmentId)}`;
+          subEl.textContent = 'Vue d’ensemble de votre établissement scolaire.';
+          container.innerHTML = renderDirectorDashboardView();
+        }
+      } else if (u.role === 'professeur') {
+        if (state.activeTab === 'attendance') {
+          titleEl.textContent = 'Prise des présences';
+          subEl.textContent = `Établissement : ${getEstablishmentName(u.establishmentId)}`;
+          container.innerHTML = renderTeacherAttendanceView();
+        } else if (state.activeTab === 'grades') {
+          titleEl.textContent = 'Devoirs & Évaluations';
+          subEl.textContent = 'Créez des travaux et saisissez les notes des élèves.';
+          container.innerHTML = renderTeacherGradesView();
+        } else if (state.activeTab === 'announcements') {
+          titleEl.textContent = 'Annonces & Messages aux parents/élèves';
+          subEl.textContent = 'Publiez un message pour les élèves et leurs parents.';
+          container.innerHTML = renderAnnouncementsView();
+        } else {
+          titleEl.textContent = 'Espace Enseignant';
+          subEl.textContent = `${getEstablishmentName(u.establishmentId)} — Vos groupes et suivis.`;
+          container.innerHTML = renderTeacherDashboardView();
+        }
+      } else if (u.role === 'eleve') {
+        if (state.activeTab === 'grades') {
+          titleEl.textContent = 'Mes notes & devoirs';
+          subEl.textContent = `Résultats scolaires — ${getEstablishmentName(u.establishmentId)}`;
+          container.innerHTML = renderStudentGradesView();
+        } else if (state.activeTab === 'announcements') {
+          titleEl.textContent = 'Messages de l’école';
+          subEl.textContent = `Communications de ${getEstablishmentName(u.establishmentId)}`;
+          container.innerHTML = renderAnnouncementsView();
+        } else {
+          titleEl.textContent = `Bonjour, ${u.fullName}`;
+          subEl.textContent = `${getEstablishmentName(u.establishmentId)} — Votre portail élève.`;
+          container.innerHTML = renderStudentDashboardView();
+        }
+      } else if (u.role === 'parent') {
+        if (state.activeTab === 'announcements') {
+          titleEl.textContent = 'Messages de la direction et des enseignants';
+          subEl.textContent = 'Communications officielles concernant vos enfants.';
+          container.innerHTML = renderParentAnnouncementsView();
+        } else {
+          titleEl.textContent = 'Espace Parent';
+          subEl.textContent = 'Consultez les notes, présences, devoirs et messages de vos enfants.';
+          container.innerHTML = renderParentDashboardView();
+        }
+      }
+    }
+
+    // ==================== 1. ADMIN SITE VIEWS ====================
+    function renderAdminOverviewView() {
+      const directors = state.users.filter(u => u.role === 'directeur');
+      const filteredLogs = state.auditLogs.filter(l => {
+        const matchEst = state.adminSelectedEstFilter === 'all' || l.establishmentId === state.adminSelectedEstFilter;
+        const matchRole = state.adminSelectedRoleFilter === 'all' || l.actorRole === state.adminSelectedRoleFilter;
+        return matchEst && matchRole;
+      });
+
+      return `
+        <div class="banner-hero">
+          <div>
+            <span class="badge badge-amber" style="margin-bottom:6px;">ADMIN SITE — Contrôle Global</span>
+            <h3 style="font-size:18px;font-weight:800;">Supervision complète — https://portailscolairejayroi.vercel.app</h3>
+            <p style="font-size:12px;color:#c7d2fe;margin-top:3px;">Visualisez chaque action effectuée dans tous les établissements et créez de nouveaux directeurs.</p>
+          </div>
+          <button type="button" class="btn btn-amber btn-sm" onclick="switchTab('admin_directors')">+ Créer un nouveau Directeur</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);">🏫</div>
+            <div><div class="stat-label">Établissements</div><div class="stat-value">${state.establishments.length}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--amber-soft);color:var(--amber);">🛡️</div>
+            <div><div class="stat-label">Directeurs</div><div class="stat-value">${directors.length}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--emerald-soft);color:var(--emerald);">👥</div>
+            <div><div class="stat-label">Comptes totaux</div><div class="stat-value">${state.users.length}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--sky-soft);color:var(--sky);">📜</div>
+            <div><div class="stat-label">Actions enregistrées</div><div class="stat-value">${state.auditLogs.length}</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:16px;font-weight:800;">Journal de toutes les actions du site</h3>
+              <p style="font-size:12px;color:var(--text-muted);">Historique complet en temps réel des connexions, créations, notes, présences et messages.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <select class="form-select" style="width:auto;min-width:190px;" onchange="setAdminEstFilter(this.value)">
+                <option value="all" ${state.adminSelectedEstFilter === 'all' ? 'selected' : ''}>Tous les établissements</option>
+                ${state.establishments.map(est => `
+                  <option value="${est.id}" ${state.adminSelectedEstFilter === est.id ? 'selected' : ''}>${esc(est.name)}</option>
+                `).join('')}
+              </select>
+              <select class="form-select" style="width:auto;min-width:160px;" onchange="setAdminRoleFilter(this.value)">
+                <option value="all" ${state.adminSelectedRoleFilter === 'all' ? 'selected' : ''}>Tous les rôles</option>
+                <option value="admin_site" ${state.adminSelectedRoleFilter === 'admin_site' ? 'selected' : ''}>ADMIN SITE</option>
+                <option value="directeur" ${state.adminSelectedRoleFilter === 'directeur' ? 'selected' : ''}>Directeur</option>
+                <option value="professeur" ${state.adminSelectedRoleFilter === 'professeur' ? 'selected' : ''}>Professeur</option>
+                <option value="eleve" ${state.adminSelectedRoleFilter === 'eleve' ? 'selected' : ''}>Élève</option>
+                <option value="parent" ${state.adminSelectedRoleFilter === 'parent' ? 'selected' : ''}>Parent</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date & Heure</th>
+                  <th>Action</th>
+                  <th>Auteur</th>
+                  <th>Établissement / Groupe</th>
+                  <th>Détails</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredLogs.length === 0 ? `
+                  <tr><td colspan="5" style="text-align:center;color:var(--text-light);padding:24px;">Aucune action enregistrée pour ce filtre.</td></tr>
+                ` : filteredLogs.map(log => `
+                  <tr>
+                    <td class="mono" style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${formatDateTimeFr(log.timestamp)}</td>
+                    <td style="white-space:nowrap;"><span class="badge badge-indigo">${esc(log.action)}</span></td>
+                    <td style="white-space:nowrap;"><strong>${esc(log.actorName)}</strong><br><span style="font-size:10.5px;color:var(--text-light);">${esc(getRoleLabel(log.actorRole))}</span></td>
+                    <td style="white-space:nowrap;"><span class="badge badge-slate">${esc(log.establishmentName || 'Global')}</span></td>
+                    <td style="color:#334155;">${esc(log.details)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.setAdminEstFilter = function (val) {
+      state.adminSelectedEstFilter = val;
+      renderCurrentView();
+    };
+
+    window.setAdminRoleFilter = function (val) {
+      state.adminSelectedRoleFilter = val;
+      renderCurrentView();
+    };
+
+    function renderAdminDirectorsView() {
+      const directors = state.users.filter(u => u.role === 'directeur');
+
+      return `
+        <div class="split-grid">
+          <div class="card">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;">Créer un nouveau Directeur</h3>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">À sa 1ère connexion, il choisira le nom de son établissement ou groupe.</p>
+
+            <form onsubmit="handleAdminCreateDirector(event)">
+              <div class="form-group">
+                <label class="form-label">Nom complet du directeur *</label>
+                <input type="text" id="new-dir-fullname" class="form-input" required placeholder="Ex : Marc-Antoine Roy" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nom d'utilisateur (connexion) *</label>
+                <input type="text" id="new-dir-username" class="form-input" required placeholder="Ex : mroy" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Adresse courriel (Email) *</label>
+                <input type="email" id="new-dir-email" class="form-input" required placeholder="mroy@ecole.com" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mot de passe *</label>
+                <input type="text" id="new-dir-password" class="form-input" required minlength="4" placeholder="Mot de passe initial" />
+              </div>
+              <button type="submit" class="btn btn-dark btn-full">Créer ce compte Directeur</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;">Directeurs & Établissements (${directors.length})</h3>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Chaque directeur dispose de son propre établissement isolé.</p>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${directors.map(dir => {
+                const est = getEstablishmentById(dir.establishmentId);
+                const estUsersCount = est ? state.users.filter(u => u.establishmentId === est.id).length : 0;
+                const estGroupsCount = est ? state.groups.filter(g => g.establishmentId === est.id).length : 0;
+                return `
+                  <div class="list-item">
+                    <div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <strong style="font-size:14px;">${esc(dir.fullName)}</strong>
+                        <span class="badge badge-indigo">Directeur</span>
+                      </div>
+                      <div class="mono" style="font-size:12px;color:var(--text-muted);margin-top:3px;">
+                        ID : <strong>${esc(dir.username)}</strong> • MDP : <strong>${esc(dir.password)}</strong>
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text-muted);">Email : ${esc(dir.email || '—')}</div>
+                      <div style="margin-top:6px;">
+                        ${est ? `
+                          <span class="badge badge-emerald">🏫 ${esc(est.name)} (${estUsersCount} membres, ${estGroupsCount} groupes)</span>
+                        ` : `
+                          <span class="badge badge-amber">⏳ En attente de 1ère connexion (établissement à nommer)</span>
+                        `}
+                      </div>
+                    </div>
+                    ${!dir.isPrimaryJay ? `
+                      <button type="button" class="btn btn-danger-soft btn-sm" onclick="handleAdminDeleteDirector('${dir.id}')">Supprimer</button>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.handleAdminCreateDirector = async function (e) {
+      e.preventDefault();
+      const fullName = document.getElementById('new-dir-fullname').value.trim();
+      const username = document.getElementById('new-dir-username').value.trim();
+      const email = document.getElementById('new-dir-email').value.trim().toLowerCase();
+      const password = document.getElementById('new-dir-password').value.trim();
+
+      if (state.users.some(u => (u.username || '').toLowerCase() === username.toLowerCase() || (u.email && u.email.toLowerCase() === email))) {
+        showToast('Ce nom d’utilisateur ou cet email existe déjà.', 'error');
+        return;
+      }
+
+      const newDir = {
+        id: uid('dir'),
+        username,
+        email,
+        password,
+        fullName,
+        role: 'directeur',
+        isPrimaryJay: false,
+        establishmentId: ''
+      };
+
+      state.users.push(newDir);
+      await persistDoc('users', newDir.id, newDir);
+      await recordAuditLog('Création Directeur', `L'ADMIN SITE a créé le directeur ${fullName} (ID : ${username}).`);
+      showToast(`Directeur "${fullName}" créé ! Il choisira son établissement à sa 1ère connexion.`, 'success');
+      renderCurrentView();
+    };
+
+    window.handleAdminDeleteDirector = async function (dirId) {
+      const target = state.users.find(u => u.id === dirId);
+      if (!target || target.isPrimaryJay) return;
+      state.users = state.users.filter(u => u.id !== dirId);
+      await removeDoc('users', dirId);
+      await recordAuditLog('Suppression Directeur', `Suppression du directeur ${target.fullName}.`);
+      showToast('Compte directeur supprimé.', 'info');
+      renderCurrentView();
+    };
+
+    // ==================== 2. DIRECTOR VIEWS ====================
+    function getMyEstId() {
+      return state.currentUser?.establishmentId || '';
+    }
+
+    function renderDirectorDashboardView() {
+      const estId = getMyEstId();
+      const teachers = state.users.filter(u => u.role === 'professeur' && u.establishmentId === estId);
+      const students = state.users.filter(u => u.role === 'eleve' && u.establishmentId === estId);
+      const myGroups = state.groups.filter(g => g.establishmentId === estId);
+      const myAnnouncements = state.announcements.filter(a => a.establishmentId === estId);
+
+      return `
+        <div class="banner-hero">
+          <div>
+            <div style="font-size:13px;font-weight:800;">Portail officiel : <span class="mono" style="color:#6ee7b7;">https://portailscolairejayroi.vercel.app</span></div>
+            <p style="font-size:12px;color:#c7d2fe;margin-top:4px;">
+              Établissement actif : <strong style="color:#fff;">${esc(getEstablishmentName(estId))}</strong> — Vos professeurs, élèves et parents sont isolés dans cet espace.
+            </p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${OFFICIAL_SITE_URL}', 'Lien du portail copié')">Copier le lien</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--sky-soft);color:var(--sky);">📖</div>
+            <div><div class="stat-label">Professeurs</div><div class="stat-value">${teachers.length}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--emerald-soft);color:var(--emerald);">🎓</div>
+            <div><div class="stat-label">Élèves</div><div class="stat-value">${students.length}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);">📚</div>
+            <div><div class="stat-label">Groupes / Classes</div><div class="stat-value">${myGroups.length}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--amber-soft);color:var(--amber);">📢</div>
+            <div><div class="stat-label">Communiqués</div><div class="stat-value">${myAnnouncements.length}</div></div>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">Actions rapides</h3>
+            <div class="grid-2">
+              <button type="button" class="btn btn-outline" style="flex-direction:column;align-items:flex-start;padding:16px;" onclick="switchTab('accounts')">
+                <span style="font-size:14px;">👥 Créer Prof / Élève</span>
+                <span style="font-size:11px;font-weight:500;color:var(--text-muted);">Génère aussi le Code Parent</span>
+              </button>
+              <button type="button" class="btn btn-outline" style="flex-direction:column;align-items:flex-start;padding:16px;" onclick="switchTab('groups')">
+                <span style="font-size:14px;">📚 Créer un Groupe</span>
+                <span style="font-size:11px;font-weight:500;color:var(--text-muted);">Associer un prof et un horaire</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <h3 style="font-size:15px;font-weight:800;">Derniers élèves inscrits</h3>
+              <button type="button" style="background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;" onclick="switchTab('accounts')">Voir tout</button>
+            </div>
+            ${students.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucun élève créé dans cet établissement.</p>` : `
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${students.slice(-4).reverse().map(st => `
+                  <div class="list-item">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:700;">${esc(st.fullName)}</div>
+                      <div class="mono" style="font-size:11px;color:var(--text-muted);">ID : ${esc(st.username)}</div>
+                    </div>
+                    <button type="button" class="badge badge-emerald mono" style="border:1px solid #a7f3d0;cursor:pointer;padding:6px 10px;" onclick="copyTextToClipboard('${esc(st.parentCode || '')}', 'Code Parent copié')">
+                      ${esc(st.parentCode || '—')}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDirectorAccountsView() {
+      const estId = getMyEstId();
+      const myGroups = state.groups.filter(g => g.establishmentId === estId);
+      const teachers = state.users.filter(u => u.role === 'professeur' && u.establishmentId === estId);
+      const students = state.users.filter(u => u.role === 'eleve' && u.establishmentId === estId);
+
+      return `
+        <div class="split-grid">
+          <div class="card">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;">Créer un compte dans ${esc(getEstablishmentName(estId))}</h3>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Seuls les rôles Professeur et Élève sont créés ici.</p>
+
+            <form onsubmit="handleDirectorCreateAccount(event)">
+              <div class="form-group">
+                <label class="form-label">Type de compte *</label>
+                <select id="dir-acc-role" class="form-select" onchange="toggleDirectorAccountRoleFields()">
+                  <option value="eleve">Élève</option>
+                  <option value="professeur">Professeur</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nom complet *</label>
+                <input type="text" id="dir-acc-fullname" class="form-input" required placeholder="Ex : Léo Gagnon" />
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Identifiant *</label>
+                  <input type="text" id="dir-acc-username" class="form-input" required placeholder="Ex : lgagnon" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Mot de passe *</label>
+                  <input type="text" id="dir-acc-password" class="form-input" required minlength="4" placeholder="Ex : 1234" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Email (pour réinitialisation)</label>
+                <input type="email" id="dir-acc-email" class="form-input" placeholder="optionnel@exemple.com" />
+              </div>
+
+              <div id="dir-student-extra-fields">
+                <div class="form-group">
+                  <label class="form-label">Groupe / Classe</label>
+                  <select id="dir-acc-groupid" class="form-select">
+                    <option value="">-- Aucun groupe assigné --</option>
+                    ${myGroups.map(g => `<option value="${g.id}">${esc(g.name)} (${esc(g.subject)})</option>`).join('')}
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Code Parent (pour lier le parent)</label>
+                  <div style="display:flex;gap:8px;">
+                    <input type="text" id="dir-acc-parentcode" class="form-input mono" style="font-weight:800;color:var(--emerald);text-transform:uppercase;" value="${generateParentCode()}" required />
+                    <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('dir-acc-parentcode').value = '${generateParentCode()}'">↻</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Créer le compte</button>
+            </form>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="card">
+              <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">📖 Professeurs (${teachers.length})</h3>
+              ${teachers.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucun professeur dans cet établissement.</p>` : `
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  ${teachers.map(t => `
+                    <div class="list-item">
+                      <div>
+                        <strong style="font-size:13.5px;">${esc(t.fullName)}</strong>
+                        <div class="mono" style="font-size:11.5px;color:var(--text-muted);">ID : ${esc(t.username)} • MDP : ${esc(t.password)}</div>
+                      </div>
+                      <button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDirectorDeleteUser('${t.id}')">Supprimer</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">🎓 Élèves (${students.length})</h3>
+              ${students.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucun élève dans cet établissement.</p>` : `
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  ${students.map(s => {
+                    const grp = myGroups.find(g => g.id === s.groupId);
+                    return `
+                      <div class="list-item">
+                        <div>
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <strong style="font-size:13.5px;">${esc(s.fullName)}</strong>
+                            ${grp ? `<span class="badge badge-indigo">${esc(grp.name)}</span>` : ''}
+                          </div>
+                          <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">ID : ${esc(s.username)} • MDP : ${esc(s.password)}</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                          <button type="button" class="badge badge-emerald mono" style="border:1px solid #a7f3d0;cursor:pointer;padding:6px 10px;" onclick="copyTextToClipboard('${esc(s.parentCode || '')}', 'Code Parent copié')" title="Copier le Code Parent">
+                            📋 ${esc(s.parentCode || '—')}
+                          </button>
+                          <button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDirectorDeleteUser('${s.id}')">Supprimer</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleDirectorAccountRoleFields = function () {
+      const role = document.getElementById('dir-acc-role').value;
+      document.getElementById('dir-student-extra-fields').classList.toggle('hidden', role !== 'eleve');
+    };
+
+    window.handleDirectorCreateAccount = async function (e) {
+      e.preventDefault();
+      const estId = getMyEstId();
+      if (!estId) {
+        checkDirectorEstablishmentSetup();
+        return;
+      }
+
+      const role = document.getElementById('dir-acc-role').value;
+      const fullName = document.getElementById('dir-acc-fullname').value.trim();
+      const username = document.getElementById('dir-acc-username').value.trim();
+      const password = document.getElementById('dir-acc-password').value.trim();
+      const email = document.getElementById('dir-acc-email').value.trim().toLowerCase();
+      const groupId = role === 'eleve' ? document.getElementById('dir-acc-groupid').value : '';
+      const parentCode = role === 'eleve' ? (document.getElementById('dir-acc-parentcode').value.trim().toUpperCase() || generateParentCode()) : '';
+
+      if (state.users.some(u => (u.username || '').toLowerCase() === username.toLowerCase())) {
+        showToast('Cet identifiant est déjà utilisé.', 'error');
+        return;
+      }
+
+      const newUser = {
+        id: uid(role === 'eleve' ? 'stu' : 'prof'),
+        username,
+        password,
+        fullName,
+        email,
+        role,
+        establishmentId: estId,
+        groupId,
+        parentCode
+      };
+
+      state.users.push(newUser);
+      await persistDoc('users', newUser.id, newUser);
+      await recordAuditLog(
+        `Création ${getRoleLabel(role)}`,
+        `${fullName} (${username}) créé dans ${getEstablishmentName(estId)}${parentCode ? ` — Code Parent : ${parentCode}` : ''}`,
+        estId
+      );
+      showToast(`${getRoleLabel(role)} "${fullName}" créé !`, 'success');
+      renderCurrentView();
+    };
+
+    window.handleDirectorDeleteUser = async function (userId) {
+      const estId = getMyEstId();
+      const target = state.users.find(u => u.id === userId && u.establishmentId === estId);
+      if (!target) return;
+      state.users = state.users.filter(u => u.id !== userId);
+      await removeDoc('users', userId);
+      await recordAuditLog(`Suppression ${getRoleLabel(target.role)}`, `${target.fullName} supprimé de ${getEstablishmentName(estId)}`, estId);
+      showToast('Compte supprimé.', 'info');
+      renderCurrentView();
+    };
+
+    function renderDirectorGroupsView() {
+      const estId = getMyEstId();
+      const teachers = state.users.filter(u => u.role === 'professeur' && u.establishmentId === estId);
+      const myGroups = state.groups.filter(g => g.establishmentId === estId);
+
+      return `
+        <div class="split-grid">
+          <div class="card">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;">Nouveau Groupe / Classe</h3>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Créez une classe pour ${esc(getEstablishmentName(estId))}.</p>
+            <form onsubmit="handleDirectorCreateGroup(event)">
+              <div class="form-group">
+                <label class="form-label">Nom du groupe *</label>
+                <input type="text" id="grp-name" class="form-input" required placeholder="Ex : Groupe 301" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Matière / Discipline *</label>
+                <input type="text" id="grp-subject" class="form-input" required placeholder="Ex : Mathématiques, Français..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Professeur titulaire</label>
+                <select id="grp-teacher" class="form-select">
+                  <option value="">-- Choisir un professeur --</option>
+                  ${teachers.map(t => `<option value="${t.id}">${esc(t.fullName)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Horaire</label>
+                <input type="text" id="grp-schedule" class="form-input" placeholder="Ex : Lundi & Mercredi 9h00" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Créer le groupe</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">Groupes existants (${myGroups.length})</h3>
+            ${myGroups.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucun groupe créé pour le moment.</p>` : `
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${myGroups.map(g => {
+                  const teacher = teachers.find(t => t.id === g.teacherId);
+                  const count = state.users.filter(u => u.role === 'eleve' && u.establishmentId === estId && u.groupId === g.id).length;
+                  return `
+                    <div class="list-item">
+                      <div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                          <strong style="font-size:14px;">${esc(g.name)}</strong>
+                          <span class="badge badge-indigo">${esc(g.subject)}</span>
+                        </div>
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">
+                          Prof : <strong>${esc(teacher ? teacher.fullName : 'Non assigné')}</strong> • ${count} élève(s)
+                        </div>
+                        ${g.schedule ? `<div style="font-size:11px;color:var(--text-light);">Horaire : ${esc(g.schedule)}</div>` : ''}
+                      </div>
+                      <button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDirectorDeleteGroup('${g.id}')">Supprimer</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    window.handleDirectorCreateGroup = async function (e) {
+      e.preventDefault();
+      const estId = getMyEstId();
+      const name = document.getElementById('grp-name').value.trim();
+      const subject = document.getElementById('grp-subject').value.trim();
+      const teacherId = document.getElementById('grp-teacher').value;
+      const schedule = document.getElementById('grp-schedule').value.trim();
+
+      const grp = { id: uid('grp'), name, subject, teacherId, schedule, establishmentId: estId };
+      state.groups.push(grp);
+      await persistDoc('groups', grp.id, grp);
+      await recordAuditLog('Création Groupe', `Groupe "${name}" (${subject}) créé dans ${getEstablishmentName(estId)}`, estId);
+      showToast(`Groupe "${name}" créé !`, 'success');
+      renderCurrentView();
+    };
+
+    window.handleDirectorDeleteGroup = async function (grpId) {
+      const estId = getMyEstId();
+      const grp = state.groups.find(g => g.id === grpId && g.establishmentId === estId);
+      if (!grp) return;
+      state.groups = state.groups.filter(g => g.id !== grpId);
+      await removeDoc('groups', grpId);
+      await recordAuditLog('Suppression Groupe', `Groupe "${grp.name}" supprimé`, estId);
+      showToast('Groupe supprimé.', 'info');
+      renderCurrentView();
+    };
+
+    function renderDirectorSettingsView() {
+      const estId = getMyEstId();
+      const est = getEstablishmentById(estId);
+      return `
+        <div class="card" style="max-width:540px;">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;">Identité de votre établissement / groupe</h3>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Ce nom s'affiche sur le portail de tous vos professeurs, élèves et parents.</p>
+          <form onsubmit="handleRenameEstablishment(event)">
+            <div class="form-group">
+              <label class="form-label">Nom de l'établissement ou du groupe</label>
+              <input type="text" id="rename-est-input" class="form-input" required value="${esc(est ? est.name : '')}" />
+            </div>
+            <button type="submit" class="btn btn-primary">Enregistrer le nom</button>
+          </form>
+        </div>
+      `;
+    }
+
+    window.handleRenameEstablishment = async function (e) {
+      e.preventDefault();
+      const estId = getMyEstId();
+      const est = getEstablishmentById(estId);
+      const newName = document.getElementById('rename-est-input').value.trim();
+      if (!est || !newName) return;
+      const oldName = est.name;
+      est.name = newName;
+      await persistDoc('establishments', est.id, est);
+      await recordAuditLog('Modification Établissement', `Renommé de "${oldName}" en "${newName}"`, estId);
+      updateSidebarHeader();
+      showToast('Nom de l’établissement mis à jour !', 'success');
+      renderCurrentView();
+    };
+
+    // ==================== 3. TEACHER VIEWS ====================
+    function renderTeacherDashboardView() {
+      const estId = getMyEstId();
+      const myGroups = state.groups.filter(g => g.establishmentId === estId && (g.teacherId === state.currentUser.id || !g.teacherId));
+      const students = state.users.filter(u => u.role === 'eleve' && u.establishmentId === estId);
+
+      return `
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);">🏫</div>
+            <div><div class="stat-label">Établissement</div><div class="stat-value" style="font-size:16px;">${esc(getEstablishmentName(estId))}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--sky-soft);color:var(--sky);">📚</div>
+            <div><div class="stat-label">Mes Groupes</div><div class="stat-value">${myGroups.length}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--emerald-soft);color:var(--emerald);">🎓</div>
+            <div><div class="stat-label">Élèves de l'école</div><div class="stat-value">${students.length}</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">Vos groupes assignés</h3>
+          ${myGroups.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucun groupe assigné par le directeur pour le moment.</p>` : `
+            <div class="grid-2">
+              ${myGroups.map(g => {
+                const grpStudents = students.filter(s => s.groupId === g.id);
+                return `
+                  <div class="list-item" style="flex-direction:column;align-items:stretch;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                      <strong style="font-size:14px;">${esc(g.name)}</strong>
+                      <span class="badge badge-indigo">${esc(g.subject)}</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-muted);">${grpStudents.length} élève(s) inscrit(s)${g.schedule ? ` • ${esc(g.schedule)}` : ''}</div>
+                    <div style="display:flex;gap:8px;margin-top:6px;">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('attendance')">Présences</button>
+                      <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('grades')">Notes & Devoirs</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderTeacherAttendanceView() {
+      const estId = getMyEstId();
+      const students = state.users.filter(u => u.role === 'eleve' && u.establishmentId === estId);
+      const today = todayISO();
+
+      return `
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;">Feuille de présences du ${formatDateFr(today)}</h3>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Les présences sont visibles immédiatement par les élèves et leurs parents.</p>
+
+          ${students.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucun élève inscrit dans cet établissement.</p>` : `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${students.map(st => {
+                const rec = state.attendance.find(a => a.studentId === st.id && a.date === today && a.establishmentId === estId);
+                const status = rec ? rec.status : 'non_pris';
+                return `
+                  <div class="list-item">
+                    <div>
+                      <strong style="font-size:13.5px;">${esc(st.fullName)}</strong>
+                      <div style="font-size:11.5px;color:var(--text-muted);">Statut : <strong>${status === 'present' ? 'Présent' : status === 'retard' ? 'En retard' : status === 'absent' ? 'Absent' : 'Non saisi'}</strong></div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-sm ${status === 'present' ? 'btn-emerald' : 'btn-outline'}" onclick="setStudentAttendance('${st.id}', 'present')">Présent</button>
+                      <button type="button" class="btn btn-sm ${status === 'retard' ? 'btn-amber' : 'btn-outline'}" onclick="setStudentAttendance('${st.id}', 'retard')">Retard</button>
+                      <button type="button" class="btn btn-sm ${status === 'absent' ? 'btn-danger-soft' : 'btn-outline'}" onclick="setStudentAttendance('${st.id}', 'absent')">Absent</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    window.setStudentAttendance = async function (studentId, status) {
+      const estId = getMyEstId();
+      const today = todayISO();
+      const student = state.users.find(u => u.id === studentId);
+      let rec = state.attendance.find(a => a.studentId === studentId && a.date === today && a.establishmentId === estId);
+
+      if (!rec) {
+        rec = { id: uid('att'), date: today, studentId, groupId: student?.groupId || '', status, establishmentId: estId };
+        state.attendance.push(rec);
+      } else {
+        rec.status = status;
+      }
+
+      await persistDoc('attendance', rec.id, rec);
+      await recordAuditLog('Présence enregistrée', `${student?.fullName || studentId} marqué "${status}" le ${today}`, estId);
+      showToast(`Présence enregistrée (${status})`, 'success');
+      renderCurrentView();
+    };
+
+    function renderTeacherGradesView() {
+      const estId = getMyEstId();
+      const myGroups = state.groups.filter(g => g.establishmentId === estId);
+      const myAssignments = state.assignments.filter(a => a.establishmentId === estId);
+      const students = state.users.filter(u => u.role === 'eleve' && u.establishmentId === estId);
+
+      return `
+        <div class="split-grid">
+          <div class="card">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">Nouveau devoir / examen</h3>
+            <form onsubmit="handleCreateAssignment(event)">
+              <div class="form-group">
+                <label class="form-label">Titre *</label>
+                <input type="text" id="asg-title" class="form-input" required placeholder="Ex : Examen Chapitre 2" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Groupe</label>
+                <select id="asg-group" class="form-select">
+                  <option value="">Tous les élèves de l'école</option>
+                  ${myGroups.map(g => `<option value="${g.id}">${esc(g.name)} (${esc(g.subject)})</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Date remise</label>
+                  <input type="date" id="asg-due" class="form-input" value="${todayISO()}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Sur (points)</label>
+                  <input type="number" id="asg-max" class="form-input" value="100" min="1" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Publier le devoir</button>
+            </form>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            ${myAssignments.length === 0 ? `
+              <div class="card" style="text-align:center;color:var(--text-light);font-size:13px;">
+                Créez un devoir ou une évaluation à gauche pour commencer à inscrire des notes.
+              </div>
+            ` : myAssignments.map(asg => {
+              const targetStudents = asg.groupId ? students.filter(s => s.groupId === asg.groupId) : students;
+              return `
+                <div class="card">
+                  <div style="margin-bottom:12px;">
+                    <strong style="font-size:14.5px;">${esc(asg.title)}</strong>
+                    <div style="font-size:11.5px;color:var(--text-muted);">Échéance : ${formatDateFr(asg.dueDate)} • Note sur ${asg.maxPoints}</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    ${targetStudents.map(st => {
+                      const gr = state.grades.find(g => g.assignmentId === asg.id && g.studentId === st.id);
+                      return `
+                        <div class="list-item">
+                          <strong style="font-size:13px;">${esc(st.fullName)}</strong>
+                          <div style="display:flex;align-items:center;gap:6px;">
+                            <input type="number" id="score_${asg.id}_${st.id}" value="${gr ? gr.score : ''}" min="0" max="${asg.maxPoints}" placeholder="Note"
+                              class="form-input" style="width:76px;padding:6px 8px;text-align:center;font-weight:700;" />
+                            <span style="font-size:12px;color:var(--text-muted);">/ ${asg.maxPoints}</span>
+                            <button type="button" class="btn btn-emerald btn-sm" onclick="saveStudentGrade('${asg.id}', '${st.id}', ${asg.maxPoints})">Enregistrer</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.handleCreateAssignment = async function (e) {
+      e.preventDefault();
+      const estId = getMyEstId();
+      const title = document.getElementById('asg-title').value.trim();
+      const groupId = document.getElementById('asg-group').value;
+      const dueDate = document.getElementById('asg-due').value;
+      const maxPoints = Number(document.getElementById('asg-max').value) || 100;
+
+      const asg = { id: uid('asg'), title, groupId, dueDate, maxPoints, establishmentId: estId };
+      state.assignments.push(asg);
+      await persistDoc('assignments', asg.id, asg);
+      await recordAuditLog('Création Devoir/Évaluation', `"${title}" (/${maxPoints}) publié dans ${getEstablishmentName(estId)}`, estId);
+      showToast('Devoir / évaluation publié !', 'success');
+      renderCurrentView();
+    };
+
+    window.saveStudentGrade = async function (assignmentId, studentId, maxPoints) {
+      const estId = getMyEstId();
+      const input = document.getElementById(`score_${assignmentId}_${studentId}`);
+      if (!input || input.value === '') {
+        showToast('Veuillez entrer une note.', 'error');
+        return;
+      }
+      const score = Number(input.value);
+      const student = state.users.find(u => u.id === studentId);
+      const asg = state.assignments.find(a => a.id === assignmentId);
+
+      let gr = state.grades.find(g => g.assignmentId === assignmentId && g.studentId === studentId);
+      if (!gr) {
+        gr = { id: uid('grd'), assignmentId, studentId, score, establishmentId: estId };
+        state.grades.push(gr);
+      } else {
+        gr.score = score;
+      }
+
+      await persistDoc('grades', gr.id, gr);
+      await recordAuditLog('Note saisie', `${student?.fullName || studentId} : ${score}/${maxPoints} pour "${asg?.title || ''}"`, estId);
+      showToast('Note enregistrée dans le bulletin !', 'success');
+      renderCurrentView();
+    };
+
+    // ==================== 4. STUDENT VIEWS ====================
+    function computeStudentAverage(studentId) {
+      const myGrades = state.grades.filter(g => g.studentId === studentId);
+      if (myGrades.length === 0) return null;
+      let totalPct = 0;
+      let count = 0;
+      myGrades.forEach(gr => {
+        const asg = state.assignments.find(a => a.id === gr.assignmentId);
+        const max = asg ? Number(asg.maxPoints) || 100 : 100;
+        totalPct += (Number(gr.score) / max) * 100;
+        count++;
+      });
+      return count > 0 ? Math.round((totalPct / count) * 10) / 10 : null;
+    }
+
+    function renderStudentDashboardView() {
+      const u = state.currentUser;
+      const avg = computeStudentAverage(u.id);
+      const myGroup = state.groups.find(g => g.id === u.groupId);
+      const myAttendance = state.attendance.filter(a => a.studentId === u.id);
+
+      return `
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);">🏆</div>
+            <div><div class="stat-label">Moyenne générale</div><div class="stat-value" style="color:var(--primary);">${avg !== null ? `${avg} %` : 'Aucune note'}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--sky-soft);color:var(--sky);">📚</div>
+            <div>
+              <div class="stat-label">Mon groupe & horaire</div>
+              <div class="stat-value" style="font-size:15px;">${esc(myGroup ? `${myGroup.name} (${myGroup.subject})` : 'Général')}</div>
+              ${myGroup?.schedule ? `<div style="font-size:11px;color:var(--text-muted);">${esc(myGroup.schedule)}</div>` : ''}
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--emerald-soft);color:var(--emerald);">🔑</div>
+            <div>
+              <div class="stat-label">Code Parent</div>
+              <button type="button" class="badge badge-emerald mono" style="border:1px solid #a7f3d0;cursor:pointer;padding:6px 10px;margin-top:4px;" onclick="copyTextToClipboard('${esc(u.parentCode || '')}', 'Code Parent copié')">
+                ${esc(u.parentCode || '—')}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">Suivi des présences (${myAttendance.length})</h3>
+          ${myAttendance.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucune absence ou présence enregistrée.</p>` : `
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${myAttendance.slice(-10).reverse().map(a => `
+                <span class="badge ${a.status === 'present' ? 'badge-emerald' : a.status === 'retard' ? 'badge-amber' : 'badge-rose'}" style="padding:6px 10px;">
+                  ${formatDateFr(a.date)} : ${a.status === 'present' ? 'Présent' : a.status === 'retard' ? 'Retard' : 'Absent'}
+                </span>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderStudentGradesView() {
+      const u = state.currentUser;
+      const myGrades = state.grades.filter(g => g.studentId === u.id);
+      const myAssignments = state.assignments.filter(a => a.establishmentId === u.establishmentId && (!a.groupId || a.groupId === u.groupId));
+
+      return `
+        <div class="split-grid">
+          <div class="card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">Devoirs & Examens à venir (${myAssignments.length})</h3>
+            ${myAssignments.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucun devoir publié.</p>` : `
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${myAssignments.map(a => `
+                  <div class="list-item">
+                    <div>
+                      <strong style="font-size:13.5px;">${esc(a.title)}</strong>
+                      <div style="font-size:11px;color:var(--text-muted);">Échéance : ${formatDateFr(a.dueDate)}</div>
+                    </div>
+                    <span class="badge badge-indigo">Sur ${a.maxPoints}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">Mes résultats scolaires (${myGrades.length})</h3>
+            ${myGrades.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucune note publiée pour le moment.</p>` : `
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${myGrades.map(gr => {
+                  const asg = state.assignments.find(a => a.id === gr.assignmentId);
+                  return `
+                    <div class="list-item">
+                      <div>
+                        <strong style="font-size:13.5px;">${esc(asg ? asg.title : 'Évaluation')}</strong>
+                        <div style="font-size:11px;color:var(--text-muted);">${asg ? formatDateFr(asg.dueDate) : ''}</div>
+                      </div>
+                      <strong style="font-size:15px;color:var(--primary);">${gr.score} / ${asg ? asg.maxPoints : 100}</strong>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 5. SHARED ANNOUNCEMENTS ====================
+    function renderAnnouncementsView() {
+      const u = state.currentUser;
+      const estId = u.establishmentId;
+      const canPost = u.role === 'directeur' || u.role === 'professeur';
+      const list = state.announcements.filter(a => a.establishmentId === estId);
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          ${canPost ? `
+            <div class="card">
+              <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;">Publier un message / communiqué</h3>
+              <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Visible par les élèves et les parents liés à ${esc(getEstablishmentName(estId))}.</p>
+              <form onsubmit="handlePostAnnouncement(event)">
+                <div class="form-group">
+                  <input type="text" id="ann-title" class="form-input" required placeholder="Objet du message (Ex : Réunion de parents, Sortie éducative...)" />
+                </div>
+                <div class="form-group">
+                  <textarea id="ann-content" class="form-textarea" rows="3" required placeholder="Écrivez votre message..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Publier le message</button>
+              </form>
+            </div>
+          ` : ''}
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${list.length === 0 ? `
+              <div class="card" style="text-align:center;color:var(--text-light);font-size:13px;">
+                Aucun message publié dans cet établissement.
+              </div>
+            ` : list.slice().reverse().map(a => `
+              <div class="card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                  <span class="badge ${a.authorRole === 'directeur' ? 'badge-indigo' : 'badge-sky'}">
+                    ${esc(getRoleLabel(a.authorRole))} • ${esc(a.authorName)}
+                  </span>
+                  <span style="font-size:11px;color:var(--text-light);">${formatDateFr(a.date)}</span>
+                </div>
+                <h4 style="font-size:14.5px;font-weight:800;">${esc(a.title)}</h4>
+                <p style="font-size:13px;color:#334155;margin-top:6px;white-space:pre-line;">${esc(a.content)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.handlePostAnnouncement = async function (e) {
+      e.preventDefault();
+      const u = state.currentUser;
+      const estId = u.establishmentId;
+      const title = document.getElementById('ann-title').value.trim();
+      const content = document.getElementById('ann-content').value.trim();
+
+      const ann = {
+        id: uid('ann'),
+        title,
+        content,
+        authorName: u.fullName,
+        authorRole: u.role,
+        date: todayISO(),
+        establishmentId: estId
+      };
+
+      state.announcements.push(ann);
+      await persistDoc('announcements', ann.id, ann);
+      await recordAuditLog('Message publié', `"${title}" publié par ${u.fullName} dans ${getEstablishmentName(estId)}`, estId);
+      showToast('Message publié aux élèves et parents !', 'success');
+      renderCurrentView();
+    };
+
+    // ==================== 6. PARENT VIEWS ====================
+    function getLinkedChildren() {
+      const u = state.currentUser;
+      if (!u || u.role !== 'parent') return [];
+      const ids = Array.isArray(u.linkedStudentIds) ? u.linkedStudentIds : [];
+      return state.users.filter(s => s.role === 'eleve' && ids.includes(s.id));
+    }
+
+    function renderParentDashboardView() {
+      const children = getLinkedChildren();
+      if (children.length > 0 && (!state.selectedParentChildId || !children.some(c => c.id === state.selectedParentChildId))) {
+        state.selectedParentChildId = children[0].id;
+      }
+      const activeChild = children.find(c => c.id === state.selectedParentChildId) || null;
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+            <div>
+              <h3 style="font-size:15px;font-weight:800;">Associer un enfant avec son Code Parent</h3>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Entrez le code remis par la direction (ex : PAR-4821) pour consulter ses notes et messages.</p>
+            </div>
+            <form onsubmit="handleParentLinkChild(event)" style="display:flex;gap:8px;">
+              <input type="text" id="parent-link-code-input" class="form-input mono" style="width:150px;text-transform:uppercase;" required placeholder="PAR-XXXX" />
+              <button type="submit" class="btn btn-primary">Associer</button>
+            </form>
+          </div>
+
+          ${children.length === 0 ? `
+            <div class="card" style="text-align:center;padding:36px 20px;">
+              <div style="font-size:28px;margin-bottom:8px;">🔑</div>
+              <h4 style="font-size:16px;font-weight:800;">Aucun enfant associé pour l'instant</h4>
+              <p style="font-size:12.5px;color:var(--text-muted);max-width:440px;margin:6px auto 0;">
+                Saisissez le Code Parent ci-dessus pour accéder aux notes, présences, devoirs et messages de votre enfant.
+              </p>
+            </div>
+          ` : `
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${children.map(ch => `
+                <button type="button" class="btn btn-sm ${activeChild && activeChild.id === ch.id ? 'btn-primary' : 'btn-outline'}" onclick="selectParentChild('${ch.id}')">
+                  🎓 ${esc(ch.fullName)} (${esc(getEstablishmentName(ch.establishmentId))})
+                </button>
+              `).join('')}
+            </div>
+
+            ${activeChild ? renderParentChildDetails(activeChild) : ''}
+          `}
+        </div>
+      `;
+    }
+
+    window.selectParentChild = function (childId) {
+      state.selectedParentChildId = childId;
+      renderCurrentView();
+    };
+
+    window.handleParentLinkChild = async function (e) {
+      e.preventDefault();
+      const code = document.getElementById('parent-link-code-input').value.trim().toUpperCase();
+      const student = state.users.find(u => u.role === 'eleve' && (u.parentCode || '').toUpperCase() === code);
+
+      if (!student) {
+        showToast(`Code Parent "${code}" introuvable.`, 'error');
+        return;
+      }
+
+      const me = state.users.find(u => u.id === state.currentUser.id);
+      if (!me) return;
+      if (!Array.isArray(me.linkedStudentIds)) me.linkedStudentIds = [];
+
+      if (me.linkedStudentIds.includes(student.id)) {
+        showToast('Cet élève est déjà associé à votre compte.', 'info');
+        return;
+      }
+
+      me.linkedStudentIds.push(student.id);
+      state.currentUser = me;
+      state.selectedParentChildId = student.id;
+      await persistDoc('users', me.id, me);
+      await recordAuditLog('Liaison Code Parent', `Le parent ${me.fullName} a lié l'élève ${student.fullName} (${code})`, student.establishmentId);
+      showToast(`${student.fullName} associé avec succès !`, 'success');
+      renderCurrentView();
+    };
+
+    function renderParentChildDetails(child) {
+      const avg = computeStudentAverage(child.id);
+      const childGrades = state.grades.filter(g => g.studentId === child.id);
+      const childAttendance = state.attendance.filter(a => a.studentId === child.id);
+      const estMessages = state.announcements.filter(a => a.establishmentId === child.establishmentId);
+
+      return `
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);">🏫</div>
+            <div><div class="stat-label">Établissement</div><div class="stat-value" style="font-size:15px;">${esc(getEstablishmentName(child.establishmentId))}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--emerald-soft);color:var(--emerald);">🏆</div>
+            <div><div class="stat-label">Moyenne générale</div><div class="stat-value" style="color:var(--emerald);">${avg !== null ? `${avg} %` : 'Aucune note'}</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--amber-soft);color:var(--amber);">🔑</div>
+            <div><div class="stat-label">Code Parent</div><div class="stat-value mono" style="font-size:16px;">${esc(child.parentCode || '—')}</div></div>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <h4 style="font-size:15px;font-weight:800;margin-bottom:12px;">Notes & Évaluations de ${esc(child.fullName)}</h4>
+            ${childGrades.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucune note publiée pour le moment.</p>` : `
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${childGrades.map(gr => {
+                  const asg = state.assignments.find(a => a.id === gr.assignmentId);
+                  return `
+                    <div class="list-item">
+                      <div>
+                        <strong style="font-size:13.5px;">${esc(asg ? asg.title : 'Évaluation')}</strong>
+                        <div style="font-size:11px;color:var(--text-muted);">${asg ? formatDateFr(asg.dueDate) : ''}</div>
+                      </div>
+                      <strong style="font-size:14px;color:var(--primary);">${gr.score} / ${asg ? asg.maxPoints : 100}</strong>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+
+            <h4 style="font-size:14px;font-weight:800;margin-top:18px;margin-bottom:8px;">Présences récentes</h4>
+            ${childAttendance.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucune présence enregistrée.</p>` : `
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${childAttendance.slice(-8).reverse().map(a => `
+                  <span class="badge ${a.status === 'present' ? 'badge-emerald' : a.status === 'retard' ? 'badge-amber' : 'badge-rose'}">
+                    ${formatDateFr(a.date)} : ${a.status === 'present' ? 'Présent' : a.status === 'retard' ? 'Retard' : 'Absent'}
+                  </span>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="card">
+            <h4 style="font-size:15px;font-weight:800;margin-bottom:12px;">Messages de la direction & des enseignants</h4>
+            ${estMessages.length === 0 ? `<p style="font-size:12px;color:var(--text-light);">Aucun message publié pour cet établissement.</p>` : `
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${estMessages.slice().reverse().map(m => `
+                  <div class="list-item" style="flex-direction:column;align-items:stretch;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                      <span class="badge ${m.authorRole === 'directeur' ? 'badge-indigo' : 'badge-sky'}">
+                        ${esc(getRoleLabel(m.authorRole))} • ${esc(m.authorName)}
+                      </span>
+                      <span style="font-size:10.5px;color:var(--text-light);">${formatDateFr(m.date)}</span>
+                    </div>
+                    <strong style="font-size:13.5px;margin-top:4px;">${esc(m.title)}</strong>
+                    <p style="font-size:12.5px;color:#334155;white-space:pre-line;">${esc(m.content)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderParentAnnouncementsView() {
+      const children = getLinkedChildren();
+      const estIds = [...new Set(children.map(c => c.establishmentId).filter(Boolean))];
+      const messages = state.announcements.filter(a => estIds.includes(a.establishmentId));
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${messages.length === 0 ? `
+            <div class="card" style="text-align:center;color:var(--text-light);font-size:13px;">
+              Aucun message de la direction ou des enseignants pour vos enfants associés.
+            </div>
+          ` : messages.slice().reverse().map(m => `
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="badge ${m.authorRole === 'directeur' ? 'badge-indigo' : 'badge-sky'}">
+                    ${esc(getRoleLabel(m.authorRole))} • ${esc(m.authorName)}
+                  </span>
+                  <span class="badge badge-slate">${esc(getEstablishmentName(m.establishmentId))}</span>
+                </div>
+                <span style="font-size:11px;color:var(--text-light);">${formatDateFr(m.date)}</span>
+              </div>
+              <h4 style="font-size:14.5px;font-weight:800;">${esc(m.title)}</h4>
+              <p style="font-size:13px;color:#334155;margin-top:6px;white-space:pre-line;">${esc(m.content)}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ==================== BOOTSTRAP ====================
+    loadLocalCache();
+    ensurePrimaryDirectorJay();
+    selectLoginRole('directeur');
+    initFirebaseBackground();
+  </script>
+</body>
+</html>
